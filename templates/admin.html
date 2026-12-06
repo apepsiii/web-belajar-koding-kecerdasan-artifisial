@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin Panel — Koding &amp; AI Lab</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">A</div>
+        <div>Admin Panel <span class="brand-sub">· Koding &amp; AI Lab</span></div>
+      </div>
+      <div class="topbar-actions">
+        <a href="/" class="btn btn-outline btn-sm">Halaman Siswa</a>
+        <span id="adminUserBadge" class="pill hidden"></span>
+        <button id="btnAdminLogout" class="btn btn-outline btn-sm hidden" type="button">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-wrap">
+    <!-- Login Admin -->
+    <section id="adminLoginView" class="gate-wrap-single hidden">
+      <div class="card bento-tile-soft">
+        <span class="badge badge-primary" style="margin-bottom:8px;">Akses Pengelola</span>
+        <h1 class="gate-title">Login Admin</h1>
+        <p class="muted" style="margin-bottom:16px;">Masuk untuk mengelola bank soal, materi ajar, dan memantau nilai siswa.</p>
+        <div id="adminLoginError" class="alert alert-error hidden"></div>
+        <form id="adminLoginForm">
+          <div class="form-group">
+            <label class="form-label" for="adminUser">Username</label>
+            <input id="adminUser" class="input" type="text" required autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="adminPass">Password</label>
+            <input id="adminPass" class="input" type="password" required autocomplete="current-password" />
+          </div>
+          <button class="btn btn-primary" type="submit" style="width:100%;">Masuk Dashboard</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Dashboard Admin -->
+    <section id="adminAppView" class="hidden">
+      <nav class="tabs" id="adminTabs">
+        <button class="tab-btn active" data-tab="soal" type="button">Manajemen Soal</button>
+        <button class="tab-btn" data-tab="materi" type="button">Manajemen Materi</button>
+        <button class="tab-btn" data-tab="siswa" type="button">Rekap Siswa &amp; Nilai</button>
+      </nav>
+
+      <!-- TAB SOAL -->
+      <div id="adtab-soal" class="admin-panel">
+        <div class="card">
+          <div class="row-between" style="margin-bottom:14px;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;flex:1;">
+              <select id="filterQCategory" class="select" style="max-width:220px;">
+                <option value="Semua">Semua Topik</option>
+                <option value="Computational Thinking">Computational Thinking</option>
+                <option value="Python Dasar">Python Dasar</option>
+                <option value="Flowchart">Flowchart</option>
+                <option value="Literasi Digital">Literasi Digital</option>
+                <option value="Pengayaan AI & Konten">Pengayaan AI &amp; Konten</option>
+              </select>
+              <input id="searchQText" class="input" type="search" placeholder="Cari teks pertanyaan..." style="max-width:260px;" />
+            </div>
+            <button id="btnNewQuestion" class="btn btn-primary" type="button">+ Tambah Soal</button>
+          </div>
+          <div id="questionCountLabel" class="muted" style="margin-bottom:10px;font-size:0.85rem;"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Topik &amp; Level</th>
+                  <th>Pertanyaan</th>
+                  <th>Kunci</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="adminQuestionsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB MATERI -->
+      <div id="adtab-materi" class="admin-panel hidden">
+        <div class="card">
+          <div class="row-between" style="margin-bottom:14px;">
+            <h2 style="margin:0;font-size:1.1rem;">Daftar Bab Materi Ajar</h2>
+            <button id="btnNewMaterial" class="btn btn-primary" type="button">+ Tambah Materi</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Urutan</th>
+                  <th>Kategori</th>
+                  <th>Judul</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="adminMaterialsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB SISWA & NILAI -->
+      <div id="adtab-siswa" class="admin-panel hidden">
+        <div class="card" style="margin-bottom:18px;">
+          <div class="row-between" style="margin-bottom:14px;">
+            <h2 style="margin:0;font-size:1.1rem;">Progres Belajar &amp; Latihan Siswa</h2>
+            <select id="filterStudentClass" class="select" style="max-width:190px;">
+              <option value="Semua">Semua Kelas</option>
+              <option value="X PM">X PM</option>
+              <option value="X MPLB">X MPLB</option>
+              <option value="XI PM">XI PM</option>
+              <option value="XI MPLB">XI MPLB</option>
+              <option value="XII PM">XII PM</option>
+              <option value="XII MPLB">XII MPLB</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama Siswa</th>
+                  <th>Kelas</th>
+                  <th>Materi Selesai</th>
+                  <th>Soal Dieksplorasi</th>
+                  <th>Total Sesi</th>
+                  <th>Try Out Terbaik</th>
+                </tr>
+              </thead>
+              <tbody id="adminStudentsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 style="margin:0 0 14px;font-size:1.1rem;">Riwayat Nilai Terbaru</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Waktu</th>
+                  <th>Siswa</th>
+                  <th>Kelas</th>
+                  <th>Mode</th>
+                  <th>Topik</th>
+                  <th>Benar</th>
+                  <th>Nilai</th>
+                </tr>
+              </thead>
+              <tbody id="adminAttemptsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Form Soal -->
+  <div id="questionModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="row-between" style="margin-bottom:14px;">
+        <h3 id="qModalTitle" style="margin:0;">Tambah Soal</h3>
+        <button id="btnCloseQModal" class="btn btn-outline btn-sm" type="button">Tutup</button>
+      </div>
+      <form id="questionForm">
+        <input id="qId" type="hidden" />
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label" for="qCategory">Kategori / Topik</label>
+            <input id="qCategory" class="input" list="categoryHints" required />
+            <datalist id="categoryHints">
+              <option value="Computational Thinking"></option>
+              <option value="Python Dasar"></option>
+              <option value="Flowchart"></option>
+              <option value="Literasi Digital"></option>
+              <option value="Pengayaan AI & Konten"></option>
+            </datalist>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="qDifficulty">Tingkat Kesulitan</label>
+            <select id="qDifficulty" class="select">
+              <option value="LOTS">LOTS (Mudah)</option>
+              <option value="MOTS">MOTS (Sedang)</option>
+              <option value="HOTS">HOTS (Sukar)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group" style="display:flex;align-items:center;gap:8px;">
+          <input id="qIsAlt" type="checkbox" style="width:16px;height:16px;" />
+          <label for="qIsAlt" style="font-size:0.9rem;">Tandai sebagai Soal Alternatif / Variasi</label>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="qStimulus">Stimulus / Potongan Kode (Opsional)</label>
+          <textarea id="qStimulus" class="textarea" placeholder="Contoh kode Python atau studi kasus singkat..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="qQuestionText">Pertanyaan</label>
+          <textarea id="qQuestionText" class="textarea" required></textarea>
+        </div>
+        <div class="grid-2">
+          <div class="form-group"><label class="form-label">Opsi A</label><input id="qOptA" class="input" required /></div>
+          <div class="form-group"><label class="form-label">Opsi B</label><input id="qOptB" class="input" required /></div>
+          <div class="form-group"><label class="form-label">Opsi C</label><input id="qOptC" class="input" required /></div>
+          <div class="form-group"><label class="form-label">Opsi D</label><input id="qOptD" class="input" required /></div>
+          <div class="form-group"><label class="form-label">Opsi E</label><input id="qOptE" class="input" required /></div>
+          <div class="form-group">
+            <label class="form-label" for="qCorrect">Kunci Jawaban</label>
+            <select id="qCorrect" class="select" required>
+              <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+          <button id="btnCancelQModal" class="btn btn-outline" type="button">Batal</button>
+          <button class="btn btn-primary" type="submit">Simpan Soal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Form Materi -->
+  <div id="materialModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="row-between" style="margin-bottom:14px;">
+        <h3 id="mModalTitle" style="margin:0;">Tambah Materi</h3>
+        <button id="btnCloseMModal" class="btn btn-outline btn-sm" type="button">Tutup</button>
+      </div>
+      <form id="materialForm">
+        <input id="mId" type="hidden" />
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label" for="mOrder">Urutan Bab</label>
+            <input id="mOrder" class="input" type="number" min="1" value="1" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="mCategory">Kategori</label>
+            <input id="mCategory" class="input" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="mTitle">Judul Materi</label>
+          <input id="mTitle" class="input" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="mSummary">Ringkasan Singkat</label>
+          <input id="mSummary" class="input" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="mContent">Isi Materi (HTML)</label>
+          <textarea id="mContent" class="textarea" style="min-height:170px;" required></textarea>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button id="btnCancelMModal" class="btn btn-outline" type="button">Batal</button>
+          <button class="btn btn-primary" type="submit">Simpan Materi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/admin.js"></script>
+</body>
+</html>

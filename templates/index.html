@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Koding &amp; AI Learning Portal — SMK NIBA</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">K</div>
+        <div>
+          <div>Koding &amp; AI Lab <span class="brand-sub">· SMK NIBA</span></div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="studentBadge" class="pill hidden"></span>
+        <a href="/kisi-kisi" class="btn btn-outline btn-sm">Kisi-Kisi</a>
+        <button id="btnLogoutStudent" class="btn btn-outline btn-sm hidden" type="button">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-wrap">
+    <!-- Gate Masuk Siswa (Bento Split) -->
+    <section id="gateView" class="gate-wrap hidden">
+      <div class="bento-gate-grid">
+        <div class="card bento-tile-dark bento-hero-card">
+          <div>
+            <span class="badge badge-primary" style="margin-bottom:12px;">Portal Pembelajaran Koding &amp; AI</span>
+            <h1 class="gate-title" style="font-size:1.75rem;color:#fff;">Belajar Terstruktur, Latihan Acak &amp; Pantau Progresmu</h1>
+            <p class="muted" style="margin:8px 0 0;">
+              Akses materi ajar 5 bab dengan bahasa yang mudah dipahami, cek kisi-kisi ujian, lalu uji pemahamanmu lewat latihan soal acak dan simulasi try out.
+            </p>
+          </div>
+          <div class="bento-feature-grid">
+            <div class="bento-feature-pill">
+              <div class="bento-feature-num">5 Bab</div>
+              <div class="bento-feature-label">Materi &amp; Analogi</div>
+            </div>
+            <div class="bento-feature-pill">
+              <div class="bento-feature-num">50 Soal</div>
+              <div class="bento-feature-label">Inti + Alternatif</div>
+            </div>
+            <div class="bento-feature-pill">
+              <div class="bento-feature-num">Kisi-Kisi</div>
+              <div class="bento-feature-label">Peta Kompetensi</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card bento-tile-soft">
+          <h2 class="gate-title" style="font-size:1.3rem;">Masuk ke Portal Siswa</h2>
+          <p class="muted" style="margin-bottom:18px;">
+            Masukkan nama lengkap dan pilih kelas Anda untuk mencatat progres belajar dan riwayat nilai secara otomatis.
+          </p>
+          <div id="gateError" class="alert alert-error hidden"></div>
+          <form id="gateForm">
+            <div class="form-group">
+              <label class="form-label" for="studentName">Nama Lengkap</label>
+              <input id="studentName" class="input" type="text" placeholder="Contoh: Ahmad Fauzi" required minlength="2" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="studentClass">Kelas</label>
+              <select id="studentClass" class="select" required>
+                <option value="">-- Pilih Kelas --</option>
+                <option value="X PM">X PM</option>
+                <option value="X MPLB">X MPLB</option>
+                <option value="XI PM">XI PM</option>
+                <option value="XI MPLB">XI MPLB</option>
+                <option value="XII PM">XII PM</option>
+                <option value="XII MPLB">XII MPLB</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" type="submit" style="width:100%;">Masuk ke Portal</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dashboard Utama Siswa -->
+    <section id="appView" class="hidden">
+      <div class="stats-grid">
+        <div class="stat-card stat-card-wide">
+          <div>
+            <div class="stat-label">Progres Belajar Materi</div>
+            <div class="stat-value" id="statMaterialText">0 / 0 Bab</div>
+          </div>
+          <div>
+            <div class="progress-track"><div id="statMaterialBar" class="progress-fill" style="width:0%"></div></div>
+            <div class="muted" id="statMaterialPct" style="margin-top:8px;font-size:0.8rem;">0% selesai</div>
+          </div>
+        </div>
+        <div class="stat-card stat-card-mid">
+          <div>
+            <div class="stat-label">Progres Latihan Soal</div>
+            <div class="stat-value" id="statPracticeText">0 / 50 Soal</div>
+          </div>
+          <div>
+            <div class="progress-track"><div id="statPracticeBar" class="progress-fill" style="width:0%"></div></div>
+            <div class="muted" id="statPracticePct" style="margin-top:8px;font-size:0.8rem;">0% bank soal dieksplorasi</div>
+          </div>
+        </div>
+        <div class="stat-card stat-card-accent">
+          <div>
+            <div class="stat-label">Capaian Nilai</div>
+            <div class="stat-value" id="statBestScore">-</div>
+          </div>
+          <div class="muted" id="statAttemptMeta" style="font-size:0.82rem;">Belum ada riwayat nilai</div>
+        </div>
+      </div>
+
+      <nav class="tabs" id="mainTabs">
+        <button class="tab-btn active" data-tab="materi" type="button">Materi Ajar</button>
+        <button class="tab-btn" data-tab="kisikisi" type="button">Kisi-Kisi</button>
+        <button class="tab-btn" data-tab="latihan" type="button">Latihan Soal</button>
+        <button class="tab-btn" data-tab="tryout" type="button">Try Out</button>
+        <button class="tab-btn" data-tab="riwayat" type="button">Riwayat Nilai</button>
+      </nav>
+
+      <!-- TAB 1: MATERI AJAR -->
+      <div id="tab-materi" class="tab-panel">
+        <div class="split-layout">
+          <div id="chapterList" class="chapter-list"></div>
+          <div class="card">
+            <div class="row-between" style="margin-bottom:10px;">
+              <span id="matCategory" class="badge badge-primary"></span>
+              <button id="btnToggleComplete" class="btn btn-outline btn-sm" type="button"></button>
+            </div>
+            <h2 id="matTitle" style="margin:4px 0 6px;font-size:1.25rem;"></h2>
+            <p id="matSummary" class="muted" style="margin-bottom:16px;"></p>
+            <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+            <div id="matContent" class="prose"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: KISI-KISI UJIAN -->
+      <div id="tab-kisikisi" class="tab-panel hidden">
+        <div id="kisiKisiTabRoot"></div>
+      </div>
+
+      <!-- TAB 3: LATIHAN SOAL -->
+      <div id="tab-latihan" class="tab-panel hidden">
+        <div id="latihanSetup" class="bento-setup-grid">
+          <div class="card">
+            <span class="badge badge-primary" style="margin-bottom:8px;">Mode Eksplorasi</span>
+            <h2 style="margin:0 0 6px;font-size:1.2rem;">Latihan Soal Terarah &amp; Variasi</h2>
+            <p class="muted" style="margin-bottom:18px;">
+              Pilih topik dan jumlah soal acak dari bank 50 soal. Setelah selesai, Anda langsung melihat nilai akhir dan status benar/salah tiap nomor.
+            </p>
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="latCategory">Pilih Topik / Bab</label>
+                <select id="latCategory" class="select"></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="latCount">Jumlah Soal Acak</label>
+                <select id="latCount" class="select">
+                  <option value="10">10 Soal</option>
+                  <option value="15">15 Soal</option>
+                  <option value="20">20 Soal</option>
+                  <option value="30">30 Soal</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group" style="display:flex;align-items:center;gap:8px;">
+              <input id="latOnlyAlt" type="checkbox" style="width:16px;height:16px;" />
+              <label for="latOnlyAlt" style="font-size:0.9rem;cursor:pointer;">
+                Fokus pada <strong>soal alternatif/variasi</strong> (eksplorasi kasus baru)
+              </label>
+            </div>
+            <button id="btnStartLatihan" class="btn btn-primary" type="button">Mulai Latihan Sekarang</button>
+          </div>
+
+          <div class="card bento-tile-soft">
+            <div class="stat-label">Panduan Latihan</div>
+            <div class="bento-side-list">
+              <div class="bento-side-item"><strong>Soal Diacak Tiap Sesi</strong><div class="muted">Membantu menguji pemahaman konsep, bukan hafalan urutan.</div></div>
+              <div class="bento-side-item"><strong>10 Soal Alternatif</strong><div class="muted">Centang opsi variasi untuk mencoba studi kasus mirip yang lebih menantang.</div></div>
+              <div class="bento-side-item"><strong>Evaluasi Mandiri</strong><div class="muted">Sistem hanya menampilkan benar/salah agar Anda terdorong meninjau materi.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: TRY OUT -->
+      <div id="tab-tryout" class="tab-panel hidden">
+        <div id="tryoutSetup" class="bento-setup-grid">
+          <div class="card">
+            <span class="badge badge-warn" style="margin-bottom:8px;">Simulasi Ujian</span>
+            <h2 style="margin:0 0 6px;font-size:1.2rem;">Simulasi Try Out Ujian Koding</h2>
+            <p class="muted" style="margin-bottom:18px;">
+              Simulasi ujian lintas seluruh topik (Computational Thinking, Python Dasar, Flowchart, Literasi Digital) lengkap dengan timer mundur otomatis.
+            </p>
+            <div class="form-group">
+              <label class="form-label" for="toCount">Paket Jumlah Soal</label>
+              <select id="toCount" class="select">
+                <option value="25">25 Soal Standar Sekolah (45 Menit)</option>
+                <option value="30">30 Soal Campuran (60 Menit)</option>
+                <option value="50">50 Soal Lengkap Bank Soal (90 Menit)</option>
+              </select>
+            </div>
+            <button id="btnStartTryout" class="btn btn-primary" type="button">Mulai Try Out</button>
+          </div>
+
+          <div class="card bento-tile-dark">
+            <div class="stat-label" style="color:#93c5fd;">Aturan Try Out</div>
+            <div class="bento-side-list">
+              <div class="bento-feature-pill"><strong>Timer Otomatis</strong><div class="muted" style="font-size:0.82rem;">Jawaban terkirim otomatis saat waktu habis.</div></div>
+              <div class="bento-feature-pill"><strong>Skor Terbaik Tercatat</strong><div class="muted" style="font-size:0.82rem;">Nilai tertinggi Try Out langsung tampil di kartu capaian.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AREA PENGERJAAN KUIS / TRYOUT AKTIF -->
+      <div id="quizRunner" class="hidden">
+        <div class="card">
+          <div class="quiz-header">
+            <div>
+              <span id="quizModeBadge" class="badge badge-primary"></span>
+              <span id="quizProgressLabel" class="muted" style="margin-left:8px;"></span>
+            </div>
+            <div class="row-between">
+              <span id="quizTimer" class="pill hidden"></span>
+              <button id="btnCancelQuiz" class="btn btn-outline btn-sm" type="button">Keluar</button>
+            </div>
+          </div>
+
+          <div id="quizDots" class="nav-dots"></div>
+
+          <div id="quizBody">
+            <div id="qMeta" class="muted" style="font-size:0.82rem;margin-bottom:6px;"></div>
+            <div id="qStimulus" class="stimulus-box hidden"></div>
+            <div id="qText" style="font-size:1.03rem;font-weight:600;margin-bottom:6px;"></div>
+            <div id="qOptions" class="option-list"></div>
+          </div>
+
+          <div class="row-between" style="margin-top:20px;padding-top:14px;border-top:1px solid var(--border);">
+            <button id="btnPrevQ" class="btn btn-outline" type="button">Sebelumnya</button>
+            <div style="display:flex;gap:8px;">
+              <button id="btnNextQ" class="btn btn-outline" type="button">Berikutnya</button>
+              <button id="btnSubmitQuiz" class="btn btn-primary" type="button">Kumpulkan Jawaban</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HASIL EVALUASI (TANPA KUNCI JAWABAN) -->
+      <div id="quizResultView" class="hidden">
+        <div class="card" style="margin-bottom:16px;">
+          <div class="row-between">
+            <div>
+              <span id="resModeBadge" class="badge badge-primary"></span>
+              <h2 style="margin:6px 0 4px;font-size:1.35rem;">Nilai Akhir: <span id="resScore"></span></h2>
+              <p id="resSummary" class="muted" style="margin:0;"></p>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button id="btnBackToPractice" class="btn btn-outline" type="button">Latihan / Try Out Lagi</button>
+              <button id="btnGoToHistory" class="btn btn-primary" type="button">Lihat Riwayat Nilai</button>
+            </div>
+          </div>
+          <div class="alert alert-info" style="margin-top:14px;margin-bottom:0;">
+            Catatan: Kunci jawaban benar tidak ditampilkan agar Anda dapat mengeksplorasi materi ajar dan mencoba soal alternatif untuk memperbaiki nomor yang masih salah.
+          </div>
+        </div>
+        <div id="resDetails" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+
+      <!-- TAB 4: RIWAYAT NILAI -->
+      <div id="tab-riwayat" class="tab-panel hidden">
+        <div class="card">
+          <h2 style="margin:0 0 14px;font-size:1.15rem;">Riwayat Nilai Latihan &amp; Try Out</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Waktu</th>
+                  <th>Mode</th>
+                  <th>Topik</th>
+                  <th>Benar</th>
+                  <th>Nilai</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="historyBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/kisikisi.js"></script>
+  <script src="/static/student.js"></script>
+</body>
+</html>

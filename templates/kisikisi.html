@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kisi-Kisi Ujian Siswa — Koding &amp; AI Lab</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">K</div>
+        <div>
+          <div>Koding &amp; AI Lab <span class="brand-sub">· Kisi-Kisi Siswa</span></div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <a href="/" class="btn btn-primary btn-sm">Portal Siswa</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-wrap">
+    <div id="kisiKisiStandaloneRoot"></div>
+  </main>
+
+  <script src="/static/kisikisi.js"></script>
+  <script>
+    window.renderKisiKisi(document.getElementById('kisiKisiStandaloneRoot'), { standalone: true });
+  </script>
+</body>
+</html>

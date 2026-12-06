@@ -1,0 +1,9 @@
+# Compiled binaries
+*.exe
+koding-learn
+
+# Runtime SQLite database files (auto-created & seeded on startup)
+data/
+*.db
+*.db-shm
+*.db-wal
