@@ -149,6 +149,7 @@
     $('qOptD').value = q ? q.option_d : '';
     $('qOptE').value = q ? q.option_e : '';
     $('qCorrect').value = q ? q.correct_option : 'A';
+    $('qExplanation').value = q ? (q.explanation || '') : '';
     $('questionModal').classList.remove('hidden');
   }
 
@@ -253,6 +254,7 @@
       option_d: $('qOptD').value,
       option_e: $('qOptE').value,
       correct_option: $('qCorrect').value,
+      explanation: $('qExplanation').value,
     };
     if (id) {
       await api(`/api/admin/questions/${id}`, { method: 'PUT', body: JSON.stringify(payload) });

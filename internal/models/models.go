@@ -35,6 +35,7 @@ type Question struct {
 	OptionD       string `json:"option_d"`
 	OptionE       string `json:"option_e"`
 	CorrectOption string `json:"correct_option,omitempty"`
+	Explanation   string `json:"explanation,omitempty"`
 	CreatedAt     string `json:"created_at,omitempty"`
 }
 
@@ -82,6 +83,7 @@ type AttemptAnswerResult struct {
 	OptionE        string `json:"option_e"`
 	SelectedOption string `json:"selected_option"`
 	IsCorrect      bool   `json:"is_correct"`
+	Explanation    string `json:"explanation"`
 }
 
 // StudentProgress merangkum capaian belajar, latihan, dan tryout siswa.

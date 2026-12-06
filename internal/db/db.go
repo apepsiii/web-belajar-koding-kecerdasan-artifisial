@@ -73,6 +73,7 @@ func migrate(conn *sql.DB) error {
 		option_d TEXT NOT NULL,
 		option_e TEXT NOT NULL,
 		correct_option TEXT NOT NULL CHECK (correct_option IN ('A','B','C','D','E')),
+		explanation TEXT NOT NULL DEFAULT '',
 		created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 	);
 
@@ -114,5 +115,31 @@ func migrate(conn *sql.DB) error {
 	);
 	`
 	_, err := conn.Exec(schema)
-	return err
+	if err != nil {
+		return err
+	}
+	return ensureQuestionExplanationColumn(conn)
+}
+
+func ensureQuestionExplanationColumn(conn *sql.DB) error {
+	rows, err := conn.Query(`PRAGMA table_info(questions)`)
+	if err != nil {
+		return err
+	}
+	hasExplanation := false
+	for rows.Next() {
+		var cid int
+		var name, ctype string
+		var notNull, pk int
+		var dflt sql.NullString
+		if err := rows.Scan(&cid, &name, &ctype, &notNull, &dflt, &pk); err == nil && name == "explanation" {
+			hasExplanation = true
+		}
+	}
+	_ = rows.Close()
+	if !hasExplanation {
+		_, err = conn.Exec(`ALTER TABLE questions ADD COLUMN explanation TEXT NOT NULL DEFAULT ''`)
+		return err
+	}
+	return nil
 }

@@ -105,7 +105,7 @@ func (h *Handler) AdminListQuestions(c *gin.Context) {
 	category := strings.TrimSpace(c.Query("category"))
 	search := strings.TrimSpace(c.Query("q"))
 
-	query := `SELECT id, category, difficulty, is_alternative, stimulus, question_text, option_a, option_b, option_c, option_d, option_e, correct_option, created_at FROM questions WHERE 1=1`
+	query := `SELECT id, category, difficulty, is_alternative, stimulus, question_text, option_a, option_b, option_c, option_d, option_e, correct_option, explanation, created_at FROM questions WHERE 1=1`
 	args := make([]any, 0)
 	if category != "" && category != "Semua" {
 		query += ` AND category = ?`
@@ -131,7 +131,7 @@ func (h *Handler) AdminListQuestions(c *gin.Context) {
 		var alt int
 		if err := rows.Scan(
 			&q.ID, &q.Category, &q.Difficulty, &alt, &q.Stimulus, &q.QuestionText,
-			&q.OptionA, &q.OptionB, &q.OptionC, &q.OptionD, &q.OptionE, &q.CorrectOption, &q.CreatedAt,
+			&q.OptionA, &q.OptionB, &q.OptionC, &q.OptionD, &q.OptionE, &q.CorrectOption, &q.Explanation, &q.CreatedAt,
 		); err == nil {
 			q.IsAlternative = alt == 1
 			list = append(list, q)
@@ -179,9 +179,9 @@ func (h *Handler) AdminCreateQuestion(c *gin.Context) {
 		alt = 1
 	}
 	res, err := h.DB.Exec(`
-		INSERT INTO questions (category, difficulty, is_alternative, stimulus, question_text, option_a, option_b, option_c, option_d, option_e, correct_option)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-	`, q.Category, q.Difficulty, alt, q.Stimulus, q.QuestionText, q.OptionA, q.OptionB, q.OptionC, q.OptionD, q.OptionE, q.CorrectOption)
+		INSERT INTO questions (category, difficulty, is_alternative, stimulus, question_text, option_a, option_b, option_c, option_d, option_e, correct_option, explanation)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+	`, q.Category, q.Difficulty, alt, q.Stimulus, q.QuestionText, q.OptionA, q.OptionB, q.OptionC, q.OptionD, q.OptionE, q.CorrectOption, strings.TrimSpace(q.Explanation))
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menambah soal"})
 		return
@@ -213,9 +213,9 @@ func (h *Handler) AdminUpdateQuestion(c *gin.Context) {
 	res, err := h.DB.Exec(`
 		UPDATE questions
 		SET category = ?, difficulty = ?, is_alternative = ?, stimulus = ?, question_text = ?,
-		    option_a = ?, option_b = ?, option_c = ?, option_d = ?, option_e = ?, correct_option = ?
+		    option_a = ?, option_b = ?, option_c = ?, option_d = ?, option_e = ?, correct_option = ?, explanation = ?
 		WHERE id = ?
-	`, q.Category, q.Difficulty, alt, q.Stimulus, q.QuestionText, q.OptionA, q.OptionB, q.OptionC, q.OptionD, q.OptionE, q.CorrectOption, id)
+	`, q.Category, q.Difficulty, alt, q.Stimulus, q.QuestionText, q.OptionA, q.OptionB, q.OptionC, q.OptionD, q.OptionE, q.CorrectOption, strings.TrimSpace(q.Explanation), id)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal memperbarui soal"})
 		return

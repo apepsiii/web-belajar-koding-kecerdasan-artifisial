@@ -83,7 +83,25 @@ func seedQuestions(conn *sql.DB) error {
 		return fmt.Errorf("cek questions: %w", err)
 	}
 	if count > 0 {
-		return nil
+		// Lengkapi explanation pada soal bawaan jika database lama belum memilikinya.
+		tx, err := conn.Begin()
+		if err != nil {
+			return err
+		}
+		defer func() { _ = tx.Rollback() }()
+		stmt, err := tx.Prepare(`UPDATE questions SET explanation = ? WHERE question_text = ? AND COALESCE(TRIM(explanation), '') = ''`)
+		if err != nil {
+			return err
+		}
+		defer stmt.Close()
+		for _, q := range defaultQuestions() {
+			if q.Explanation != "" {
+				if _, err := stmt.Exec(q.Explanation, q.QuestionText); err != nil {
+					return fmt.Errorf("backfill explanation: %w", err)
+				}
+			}
+		}
+		return tx.Commit()
 	}
 
 	tx, err := conn.Begin()
@@ -92,7 +110,7 @@ func seedQuestions(conn *sql.DB) error {
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	stmt, err := tx.Prepare(`INSERT INTO questions (category, difficulty, is_alternative, stimulus, question_text, option_a, option_b, option_c, option_d, option_e, correct_option) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+	stmt, err := tx.Prepare(`INSERT INTO questions (category, difficulty, is_alternative, stimulus, question_text, option_a, option_b, option_c, option_d, option_e, correct_option, explanation) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
 	if err != nil {
 		return err
 	}
@@ -105,7 +123,7 @@ func seedQuestions(conn *sql.DB) error {
 		}
 		if _, err := stmt.Exec(
 			q.Category, q.Difficulty, alt, q.Stimulus, q.QuestionText,
-			q.OptionA, q.OptionB, q.OptionC, q.OptionD, q.OptionE, q.CorrectOption,
+			q.OptionA, q.OptionB, q.OptionC, q.OptionD, q.OptionE, q.CorrectOption, q.Explanation,
 		); err != nil {
 			return fmt.Errorf("insert question: %w", err)
 		}

@@ -295,6 +295,25 @@ func (h *Handler) StartQuiz(c *gin.Context) {
 	})
 }
 
+func resolveExplanation(category, raw string) string {
+	trimmed := strings.TrimSpace(raw)
+	if trimmed != "" {
+		return trimmed
+	}
+	switch category {
+	case "Computational Thinking":
+		return "Tinjau kembali 4 pilar Berpikir Komputasional di Bab 1: Dekomposisi (memecah bagian), Pengenalan Pola (mencari kesamaan/tren), Abstraksi (menyaring inti), dan Algoritma (urutan langkah logis)."
+	case "Python Dasar":
+		return "Perhatikan kembali aturan variabel, tipe data (int, float, str, bool), serta urutan hitung operator di Bab 2. Coba telusuri nilai variabel baris demi baris dari atas ke bawah."
+	case "Flowchart":
+		return "Cek lagi bentuk dan fungsi simbol Flowchart di Bab 3 (Oval=Mulai/Selesai, Jajaran Genjang=Input/Output, Persegi Panjang=Proses, Belah Ketupat=Decision Ya/Tidak) dan telusuri panah alurnya."
+	case "Literasi Digital":
+		return "Ingat prinsip konten digital (keterbacaan, estetika, aksesibilitas, interaktivitas), etika HaKI (izin aset & kredit sumber), serta teknik membaca lateral di Bab 4."
+	default:
+		return "Pelajari kembali konsep inti pada bab materi terkait, lalu bandingkan dengan setiap pilihan jawaban secara cermat."
+	}
+}
+
 // SubmitQuiz menilai jawaban siswa dan hanya mengembalikan nilai akhir serta status benar/salah (tanpa kunci).
 func (h *Handler) SubmitQuiz(c *gin.Context) {
 	studentID, ok := h.currentStudentID(c)
@@ -336,11 +355,11 @@ func (h *Handler) SubmitQuiz(c *gin.Context) {
 	for idx, ans := range req.Answers {
 		var q models.Question
 		err := tx.QueryRow(`
-			SELECT id, category, stimulus, question_text, option_a, option_b, option_c, option_d, option_e, correct_option
+			SELECT id, category, stimulus, question_text, option_a, option_b, option_c, option_d, option_e, correct_option, explanation
 			FROM questions WHERE id = ?
 		`, ans.QuestionID).Scan(
 			&q.ID, &q.Category, &q.Stimulus, &q.QuestionText,
-			&q.OptionA, &q.OptionB, &q.OptionC, &q.OptionD, &q.OptionE, &q.CorrectOption,
+			&q.OptionA, &q.OptionB, &q.OptionC, &q.OptionD, &q.OptionE, &q.CorrectOption, &q.Explanation,
 		)
 		if err != nil {
 			continue
@@ -363,6 +382,7 @@ func (h *Handler) SubmitQuiz(c *gin.Context) {
 			OptionE:        q.OptionE,
 			SelectedOption: sel,
 			IsCorrect:      isCorrect,
+			Explanation:    resolveExplanation(q.Category, q.Explanation),
 		})
 	}
 
@@ -453,7 +473,7 @@ func (h *Handler) GetAttemptDetail(c *gin.Context) {
 	}
 
 	rows, err := h.DB.Query(`
-		SELECT q.id, q.category, q.stimulus, q.question_text, q.option_a, q.option_b, q.option_c, q.option_d, q.option_e,
+		SELECT q.id, q.category, q.stimulus, q.question_text, q.option_a, q.option_b, q.option_c, q.option_d, q.option_e, q.explanation,
 		       qa.selected_option, qa.is_correct
 		FROM quiz_answers qa
 		JOIN questions q ON q.id = qa.question_id
@@ -471,13 +491,15 @@ func (h *Handler) GetAttemptDetail(c *gin.Context) {
 	for rows.Next() {
 		var r models.AttemptAnswerResult
 		var ic int
+		var rawExp string
 		if err := rows.Scan(
 			&r.QuestionID, &r.Category, &r.Stimulus, &r.QuestionText,
-			&r.OptionA, &r.OptionB, &r.OptionC, &r.OptionD, &r.OptionE,
+			&r.OptionA, &r.OptionB, &r.OptionC, &r.OptionD, &r.OptionE, &rawExp,
 			&r.SelectedOption, &ic,
 		); err == nil {
 			r.Number = num
 			r.IsCorrect = ic == 1
+			r.Explanation = resolveExplanation(r.Category, rawExp)
 			results = append(results, r)
 			num++
 		}

@@ -173,14 +173,7 @@
       if (typeof window.renderKisiKisi === 'function') {
         window.renderKisiKisi($('kisiKisiTabRoot'), {
           standalone: false,
-          onReadMaterial: (category) => {
-            const match = state.materials.find((m) => m.category === category);
-            if (match) {
-              state.activeMaterialId = match.id;
-              renderMaterials();
-            }
-            showTab('materi');
-          },
+          onReadMaterial: openMaterialCategory,
           onPracticeTopic: (category) => {
             showTab('latihan');
             const sel = $('latCategory');
@@ -323,6 +316,15 @@
     renderActiveQuestion();
   }
 
+  function openMaterialCategory(category) {
+    const match = state.materials.find((m) => m.category === category);
+    if (match) {
+      state.activeMaterialId = match.id;
+      renderMaterials();
+    }
+    showTab('materi');
+  }
+
   function renderResultView(attempt, results) {
     stopQuizTimer();
     state.quiz = null;
@@ -334,26 +336,111 @@
     $('resScore').textContent = `${attempt.score}`;
     $('resSummary').textContent = `Benar ${attempt.correct_count} dari ${attempt.total_questions} soal · Topik: ${attempt.category}`;
 
+    let resFilter = 'all';
+    const filterBar = $('resFilters');
+    const wrongCount = results.filter((r) => !r.is_correct).length;
+    const rightCount = results.length - wrongCount;
+
+    function paintFilters() {
+      if (!filterBar) return;
+      filterBar.innerHTML = '';
+      [
+        ['all', `Semua (${results.length})`],
+        ['wrong', `Perlu Dipelajari (${wrongCount})`],
+        ['right', `Sudah Benar (${rightCount})`],
+      ].forEach(([key, label]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `btn btn-sm ${resFilter === key ? 'btn-primary' : 'btn-outline'}`;
+        b.textContent = label;
+        b.addEventListener('click', () => {
+          resFilter = key;
+          paintFilters();
+          paintCards();
+        });
+        filterBar.appendChild(b);
+      });
+    }
+
     const container = $('resDetails');
-    container.innerHTML = '';
-    results.forEach((r) => {
-      const card = document.createElement('div');
-      card.className = 'card';
-      const badge = r.is_correct
-        ? '<span class="badge badge-success">Benar</span>'
-        : '<span class="badge badge-danger">Salah</span>';
-      const chosenText = r.selected_option ? `Jawaban Anda: ${r.selected_option}` : 'Tidak dijawab';
-      card.innerHTML = `
-        <div class="row-between" style="margin-bottom:8px;">
-          <span class="badge">${esc(r.category)}</span>
-          ${badge}
-        </div>
-        ${r.stimulus ? `<div class="stimulus-box">${esc(r.stimulus)}</div>` : ''}
-        <div style="font-weight:600;margin-bottom:8px;">${r.number}. ${esc(r.question_text)}</div>
-        <div class="muted" style="font-size:0.88rem;">${esc(chosenText)}</div>
-      `;
-      container.appendChild(card);
-    });
+    function paintCards() {
+      container.innerHTML = '';
+      const filtered = results.filter((r) => {
+        if (resFilter === 'wrong') return !r.is_correct;
+        if (resFilter === 'right') return r.is_correct;
+        return true;
+      });
+      if (!filtered.length) {
+        container.innerHTML = '<div class="card muted">Tidak ada butir soal pada filter ini.</div>';
+        return;
+      }
+
+      filtered.forEach((r) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        const badge = r.is_correct
+          ? '<span class="badge badge-success">Benar ✓</span>'
+          : '<span class="badge badge-danger">Salah ✕</span>';
+        const chosenText = r.selected_option
+          ? `Jawaban Anda: ${r.selected_option}`
+          : 'Tidak dijawab pada sesi ini';
+
+        const opts = [
+          ['A', r.option_a],
+          ['B', r.option_b],
+          ['C', r.option_c],
+          ['D', r.option_d],
+          ['E', r.option_e],
+        ];
+        const optsHtml = opts
+          .map(([k, txt]) => {
+            const isPicked = r.selected_option === k;
+            const cls = isPicked
+              ? (r.is_correct ? 'review-opt review-opt-right' : 'review-opt review-opt-wrong')
+              : 'review-opt';
+            const tag = isPicked
+              ? `<span class="badge ${r.is_correct ? 'badge-success' : 'badge-danger'}" style="margin-left:auto;">Pilihan Anda</span>`
+              : '';
+            return `<div class="${cls}"><span class="review-opt-key">${k}</span><span>${esc(txt)}</span>${tag}</div>`;
+          })
+          .join('');
+
+        const guideTitle = r.is_correct
+          ? 'Konsep Tepat!'
+          : 'Arahan Pemahaman (Coba Telusuri Lagi)';
+        const guideCls = r.is_correct ? 'callout callout-success' : 'callout callout-warn';
+
+        card.innerHTML = `
+          <div class="row-between" style="margin-bottom:10px;">
+            <span class="badge badge-primary">${esc(r.category)}</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="muted" style="font-size:0.82rem;">${esc(chosenText)}</span>
+              ${badge}
+            </div>
+          </div>
+          ${r.stimulus ? `<div class="stimulus-box">${esc(r.stimulus)}</div>` : ''}
+          <div style="font-weight:600;margin-bottom:10px;">${r.number}. ${esc(r.question_text)}</div>
+          <div class="review-options">${optsHtml}</div>
+          <div class="${guideCls}" style="margin-top:12px;margin-bottom:0;">
+            <div style="font-weight:700;margin-bottom:4px;">${guideTitle}</div>
+            <div>${esc(r.explanation || '')}</div>
+            ${
+              !r.is_correct
+                ? `<div style="margin-top:10px;"><button type="button" class="btn btn-outline btn-sm res-open-mat">Buka Materi ${esc(r.category)}</button></div>`
+                : ''
+            }
+          </div>
+        `;
+        const matBtn = card.querySelector('.res-open-mat');
+        if (matBtn) {
+          matBtn.addEventListener('click', () => openMaterialCategory(r.category));
+        }
+        container.appendChild(card);
+      });
+    }
+
+    paintFilters();
+    paintCards();
   }
 
   async function submitCurrentQuiz(autoSubmit = false) {

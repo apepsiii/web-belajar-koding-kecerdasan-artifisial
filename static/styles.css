@@ -589,6 +589,52 @@ a {
   color: #78350f;
 }
 
+.callout-success {
+  background: var(--success-soft);
+  border-color: #a7f3d0;
+  color: #065f46;
+}
+
+.review-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.review-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  font-size: 0.89rem;
+}
+
+.review-opt-key {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 0.78rem;
+}
+
+.review-opt-right {
+  background: var(--success-soft);
+  border-color: #a7f3d0;
+}
+
+.review-opt-wrong {
+  background: var(--danger-soft);
+  border-color: #fecdd3;
+}
+
 .prose table {
   width: 100%;
   border-collapse: separate;

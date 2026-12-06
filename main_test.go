@@ -186,6 +186,9 @@ func TestStudentAndAdminFlows(t *testing.T) {
 	if strings.Contains(w.Body.String(), "correct_option") {
 		t.Fatal("security leak: correct_option appeared in /api/attempts/:id response")
 	}
+	if !strings.Contains(w.Body.String(), `"explanation":"`) {
+		t.Fatal("expected guided explanation in /api/attempts/:id response")
+	}
 
 	// 8. Admin rekap siswa (pastikan tidak deadlock saat ada siswa & riwayat nilai)
 	req = httptest.NewRequest(http.MethodGet, "/api/admin/students", nil)
